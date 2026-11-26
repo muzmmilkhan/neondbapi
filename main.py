@@ -46,3 +46,30 @@ def get_employees():
         {"emp_id": emp[0], "emp_name": emp[1], "emp_position": emp[2], "emp_salary": emp[3]}
         for emp in employees
     ]}
+
+@app.put("/employees/{emp_id}")
+def update_employee(emp_id: int, employee: Employee):
+    with connect(DATABASE_URL) as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                UPDATE employees
+                SET emp_name = %s, emp_position = %s, emp_salary = %s
+                WHERE emp_id = %s
+                """,
+                (employee.emp_name, employee.emp_position, employee.emp_salary, emp_id)
+            )
+    return {"message": "Employee updated successfully"}
+
+@app.delete("/employees/{emp_id}")
+def delete_employee(emp_id: int):
+    with connect(DATABASE_URL) as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                DELETE FROM employees
+                WHERE emp_id = %s
+                """,
+                (emp_id,)
+            )
+    return {"message": "Employee deleted successfully"}
