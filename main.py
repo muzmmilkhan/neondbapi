@@ -77,3 +77,18 @@ def delete_employee(emp_id: int):
                 (emp_id,)
             )
     return {"message": "Employee deleted successfully"}
+
+# partial update for employee salary
+@app.patch("/employees/{emp_id}/salary")
+def update_employee_salary(emp_id: int, emp_salary: float):
+    with connect(DATABASE_URL) as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                UPDATE employees
+                SET emp_salary = %s
+                WHERE emp_id = %s
+                """,
+                (emp_salary, emp_id)
+            )
+    return {"message": "Employee salary updated successfully"}
