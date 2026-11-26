@@ -1,6 +1,48 @@
-def main():
-    print("Hello from neondbapi!")
+import os
+
+from dotenv import load_dotenv
+from fastapi import FastAPI
+from psycopg import connect
+from pydantic import BaseModel
 
 
-if __name__ == "__main__":
-    main()
+load_dotenv()
+
+app = FastAPI()
+
+DATABASE_URL = os.getenv("DATABASE_URL")
+
+class Employee(BaseModel):
+    emp_id: int
+    emp_name: str
+    emp_position: str
+    emp_salary: float
+
+@app.post("/employees")
+def create_employee(employee: Employee):
+    with connect(DATABASE_URL) as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO employees (emp_id, emp_name, emp_position, emp_salary)
+                VALUES (%s, %s, %s, %s)
+                """,
+                (employee.emp_id, employee.emp_name, employee.emp_position, employee.emp_salary)
+            )
+    return {"message": "Employee created successfully"}
+
+@app.get("/employees")
+def get_employees():
+    with connect(DATABASE_URL) as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT emp_id, emp_name, emp_position, emp_salary
+                FROM employees
+                """
+            )
+            employees = cur.fetchall()
+    return {"employees": [
+        {"emp_id": emp[0], "emp_name": emp[1], "emp_position": emp[2], "emp_salary": emp[3]}
+        for emp in employees
+    ]}
