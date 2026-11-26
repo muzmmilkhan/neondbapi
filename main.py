@@ -8,7 +8,11 @@ from pydantic import BaseModel
 
 load_dotenv()
 
-app = FastAPI()
+app = FastAPI(
+    title="Employee Management API",
+    description="API for managing employees",
+    version="1.0.0"
+)
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 
